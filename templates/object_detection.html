@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tropolume - Results</title>
+    <style>
+        body { font-family: sans-serif; margin: 0; color: #0d1b2a; }
+        body::before {
+            content: ""; position: fixed; inset: 0; z-index: -1;
+            background: url("/static/images/bg.png") center / cover no-repeat;
+        }
+        main { max-width: 960px; margin: 0 auto; padding: 24px 16px; }
+        .project-title {
+            text-align: center; font-size: clamp(36px, 9vw, 56px); margin: 0;
+            background: linear-gradient(90deg, #ffffff, #b9e8ff);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            filter: drop-shadow(2px 3px 5px rgba(0,0,0,0.4));
+        }
+        .project-subtitle { text-align: center; color: #fff; font-size: 18px; margin: 5px 0 20px; text-shadow: 1px 1px 5px black; }
+        .card {
+            background: rgba(255,255,255,0.72); backdrop-filter: blur(12px);
+            padding: 20px; border-radius: 18px; box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+        }
+        img { width: 100%; max-height: 420px; object-fit: contain; display: block; border-radius: 12px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin: 16px 0; }
+        h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 1px; margin: 0 0 8px; color: #33526e; }
+        .name { font-size: 30px; font-weight: bold; margin: 0; }
+        .bar { height: 10px; background: rgba(0,0,0,0.12); border-radius: 5px; overflow: hidden; margin: 8px 0; }
+        .bar span { display: block; height: 100%; background: linear-gradient(90deg, #2f7fc1, #6cc4f5); }
+        p { line-height: 1.5; }
+        .back { display: block; text-align: center; padding: 12px; background: #000; color: #fff; border-radius: 5px; text-decoration: none; }
+        .back:hover { background: #333; }
+    </style>
+</head>
+<body>
+<main>
+    <h1 class="project-title">Tropolume</h1>
+    <p class="project-subtitle">AI-Powered Sky &amp; Cloud Recognition</p>
+
+    <div class="card">
+        <img src="{{ url_for('static', filename='images/temp.png', v=version) }}" alt="Your uploaded sky image">
+    </div>
+
+    <div class="grid">
+        <section class="card">
+            <h2>Weather Classification</h2>
+            <p class="name">{{ result[0] }}</p>
+            <div class="bar"><span style="width: {{ result[1] }}%"></span></div>
+            <p>Confidence: <strong>{{ result[1] }}%</strong></p>
+        </section>
+
+        <section class="card">
+            <h2>Cloud Type Identification</h2>
+            {% if cloud is none %}
+                <p>Cloud identification is currently unavailable.</p>
+            {% elif not cloud.identified %}
+                <p class="name">Cloud type could not be identified.</p>
+                <p>Try a clear daytime photo where clouds fill most of the frame.</p>
+            {% else %}
+                <p class="name">{{ cloud.name }}</p>
+                <div class="bar"><span style="width: {{ cloud.confidence }}%"></span></div>
+                <p>Confidence: <strong>{{ cloud.confidence }}%</strong></p>
+                <p><strong>Appearance:</strong> {{ cloud.appearance }}</p>
+                <p><strong>Typical weather:</strong> {{ cloud.weather }}</p>
+                {% if cloud.also %}<p><strong>Possibly also visible:</strong> {{ cloud.also | join(", ") }}</p>{% endif %}
+            {% endif %}
+        </section>
+    </div>
+
+    <a class="back" href="{{ url_for('home') }}">Analyse another image</a>
+</main>
+</body>
+</html>

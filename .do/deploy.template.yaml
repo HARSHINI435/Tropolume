@@ -1,0 +1,7 @@
+spec:
+  name: weather-Sense
+  services:
+  - name: web
+    git:
+      branch: main
+      repo_clone_url: https://github.com/prathmesh-yakkaldevi/Weather_Sense.git
