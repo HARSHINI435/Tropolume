@@ -1,5 +1,5 @@
 """Cloud type identification. Separate from the weather model (final.pt)."""
-from ultralytics import YOLO
+from onnx_model import OnnxClassifier
 
 # Below this score the app says it cannot identify the cloud.
 MIN_CONFIDENCE = 0.45
@@ -26,7 +26,7 @@ CLOUD_INFO = {
 
 class CloudClassifier:
     def __init__(self, weights):
-        self.model = YOLO(weights)
+        self.model = OnnxClassifier(weights)
 
     def _views(self, image):
         """The whole picture plus four overlapping regions."""
@@ -39,9 +39,8 @@ class CloudClassifier:
     def scores(self, image):
         """Return (combined scores, per-tile scores) as {class: probability}."""
         views = self._views(image.convert("RGB"))
-        results = [self.model.predict(source=v, verbose=False)[0] for v in views]
-        probs = [{self.model.names[i]: float(p) for i, p in enumerate(r.probs.data.tolist())}
-                 for r in results]
+        probs = [{self.model.names[i]: p for i, p in enumerate(self.model.probabilities(v))}
+                 for v in views]
         full, tiles = probs[0], probs[1:]
         combined = {n: 0.5 * full[n] + 0.5 * sum(t[n] for t in tiles) / len(tiles)
                     for n in full}

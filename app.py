@@ -5,7 +5,7 @@ import time
 
 from flask import Flask, render_template, request
 from PIL import Image, ImageOps
-from ultralytics import YOLO
+from onnx_model import OnnxClassifier
 
 from cloud_classifier import CloudClassifier
 
@@ -14,11 +14,11 @@ app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
 
 # Load the trained AI model
-model = YOLO("final.pt")
+model = OnnxClassifier("final.onnx")
 
 # Separate cloud-type model. The weather feature still works without it.
 try:
-    cloud_model = CloudClassifier("cloud.pt") if os.path.exists("cloud.pt") else None
+    cloud_model = CloudClassifier("cloud.onnx") if os.path.exists("cloud.onnx") else None
 except Exception as error:
     print("Could not load cloud model:", error)
     cloud_model = None
@@ -49,16 +49,11 @@ def predict():
         image = ImageOps.exif_transpose(image).convert("RGB")
 
         # Run AI prediction
-        prediction = model.predict(
-            source=image,
-            verbose=False
-        )[0]
+        probabilities = model.probabilities(image)
 
-        probabilities = prediction.probs.data.tolist()
-
-        best_index = prediction.probs.top1
+        best_index = probabilities.index(max(probabilities))
         best_class = model.names[best_index].capitalize()
-        confidence = float(prediction.probs.top1conf) * 100
+        confidence = probabilities[best_index] * 100
 
         # Prepare all prediction scores
         scores = []
