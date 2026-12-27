@@ -46,6 +46,7 @@ def predict():
     try:
         # Read and correct uploaded image
         image = Image.open(io.BytesIO(image_file.read()))
+        image.thumbnail((1280, 1280))
         image = ImageOps.exif_transpose(image).convert("RGB")
 
         # Run AI prediction
